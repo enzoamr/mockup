@@ -246,10 +246,10 @@ function IosShell({ children }: { children: React.ReactNode }) {
   return (
     <div style={{ position: 'relative', padding: 4 }}>
       {/* Boutons latéraux */}
-      <div style={sideBtn({ left: 0, top: 178, height: 26 })} />
-      <div style={sideBtn({ left: 0, top: 232, height: 58 })} />
-      <div style={sideBtn({ left: 0, top: 302, height: 58 })} />
-      <div style={sideBtn({ right: 0, top: 264, height: 88 })} />
+      <div style={sideBtn({ left: 1.5, top: 178, height: 26 })} />
+      <div style={sideBtn({ left: 1.5, top: 232, height: 58 })} />
+      <div style={sideBtn({ left: 1.5, top: 302, height: 58 })} />
+      <div style={sideBtn({ right: 1.5, top: 264, height: 88 })} />
       {/* Tranche titane */}
       <div
         style={{
@@ -271,8 +271,8 @@ function IosShell({ children }: { children: React.ReactNode }) {
 function AndroidShell({ children }: { children: React.ReactNode }) {
   return (
     <div style={{ position: 'relative', padding: 4 }}>
-      <div style={sideBtn({ right: 0, top: 200, height: 90 })} />
-      <div style={sideBtn({ right: 0, top: 306, height: 46 })} />
+      <div style={sideBtn({ right: 1.5, top: 200, height: 90 })} />
+      <div style={sideBtn({ right: 1.5, top: 306, height: 46 })} />
       <div
         style={{
           borderRadius: 40,
