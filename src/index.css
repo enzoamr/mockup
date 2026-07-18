@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --panel: #12151c;
+  --panel-2: #171b24;
+  --line: #232936;
+  --accent: #7c5cff;
+  --accent-2: #4f8bff;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #0b0d12;
+  color: #e6e9f0;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Champs de formulaire du studio */
+.field {
+  @apply w-full rounded-lg border border-[#232936] bg-[#0e1118] px-2.5 py-1.5 text-[13px] text-slate-200 outline-none transition-colors placeholder:text-slate-600;
+}
+.field:focus {
+  border-color: #7c5cff;
+}
+
+.btn {
+  @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#232936] bg-[#171b24] px-3 py-1.5 text-[13px] font-medium text-slate-200 transition-colors select-none;
+}
+.btn:hover {
+  background: #1d2230;
+}
+.btn-accent {
+  @apply border-transparent text-white;
+  background: linear-gradient(135deg, #7c5cff, #4f8bff);
+}
+.btn-accent:hover {
+  filter: brightness(1.1);
+  background: linear-gradient(135deg, #7c5cff, #4f8bff);
+}
+
+.lbl {
+  @apply mb-1 block text-[11px] font-semibold tracking-wide text-slate-500 uppercase;
+}
+
+/* Interrupteur */
+.switch {
+  @apply relative h-5 w-9 shrink-0 cursor-pointer rounded-full bg-[#2a3040] transition-colors;
+}
+.switch[data-on="true"] {
+  background: #7c5cff;
+}
+.switch::after {
+  content: "";
+  @apply absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white transition-transform;
+}
+.switch[data-on="true"]::after {
+  transform: translateX(16px);
+}
+
+/* Scrollbars discrètes */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2a3040 transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #2a3040;
+  border-radius: 4px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Le rendu du téléphone ne doit jamais hériter des styles studio */
+.phone-screen {
+  color: #000;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+.phone-screen[data-os="android"] {
+  font-family: Roboto, "Segoe UI", -apple-system, "Helvetica Neue", Arial,
+    sans-serif;
+}
+.phone-screen * {
+  scrollbar-width: none;
+}
+.phone-screen *::-webkit-scrollbar {
+  display: none;
+}
+
+/* Sélection d'une bulle dans l'aperçu (masquée à l'export) */
+.msg-hit {
+  cursor: pointer;
+  position: relative;
+}
+.msg-hit[data-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 1.5px dashed #7c5cff;
+  border-radius: 14px;
+  pointer-events: none;
+}
+[data-exporting="true"] .msg-hit::after {
+  display: none;
+}
+
+@keyframes typing-dot {
+  0%, 60%, 100% { opacity: 0.35; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-2px); }
+}
+.typing-dot {
+  animation: typing-dot 1.2s infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.15s; }
+.typing-dot:nth-child(3) { animation-delay: 0.3s; }
