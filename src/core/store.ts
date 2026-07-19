@@ -22,8 +22,6 @@ interface ProjectActions {
   addMessage: (p: Partial<Message>) => string
   updateMessage: (id: string, p: Partial<Message>) => void
   removeMessage: (id: string) => void
-  /** Déplace le message `id` avant (ou après) le message `targetId`. */
-  reorderMessage: (id: string, targetId: string, before: boolean) => void
   setMessages: (messages: Message[]) => void
   clearMessages: () => void
   loadDemo: () => void
@@ -65,19 +63,6 @@ export const useProject = create<StudioStore>()(
 
       removeMessage: (id) =>
         set((s) => ({ messages: s.messages.filter((m) => m.id !== id) })),
-
-      reorderMessage: (id, targetId, before) =>
-        set((s) => {
-          if (id === targetId) return {}
-          const from = s.messages.findIndex((m) => m.id === id)
-          if (from < 0) return {}
-          const messages = [...s.messages]
-          const [moved] = messages.splice(from, 1)
-          const to = messages.findIndex((m) => m.id === targetId)
-          if (to < 0) return {}
-          messages.splice(before ? to : to + 1, 0, moved)
-          return { messages }
-        }),
 
       setMessages: (messages) => set({ messages }),
       clearMessages: () => set({ messages: [] }),

@@ -1,4 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react'
+import {
+  DndContext,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core'
+import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
+import {
+  SortableContext,
+  arrayMove,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import { useProject, useUi } from '../core/store'
 import type { Message, MsgKind, MsgStatus } from '../core/types'
 import { parseScript, SCRIPT_HELP } from '../core/script'
@@ -16,8 +32,8 @@ import {
 
 // ---------------------------------------------------------------------------
 // Onglet Messages : composer type "chat", liste réordonnable au
-// glisser-déposer, suppression visible sur chaque ligne, mode script,
-// heures automatiques.
+// glisser-déposer animé (dnd-kit : les lignes s'écartent en direct pendant
+// le drag), suppression visible sur chaque ligne, mode script, heures auto.
 // ---------------------------------------------------------------------------
 
 const KIND_LABEL: Record<MsgKind, string> = {
@@ -67,27 +83,25 @@ function SideChip({
   )
 }
 
-/** Position de dépôt pendant un glisser-déposer. */
-interface DropPos {
-  targetId: string
-  before: boolean
-}
-
 export function MessagesTab() {
   const messages = useProject((s) => s.messages)
-  const reorder = useProject((s) => s.reorderMessage)
+  const setMessages = useProject((s) => s.setMessages)
   const [scriptOpen, setScriptOpen] = useState(false)
   const autoTimes = useProject((s) => s.autoTimes)
   const loadDemo = useProject((s) => s.loadDemo)
   const clearMessages = useProject((s) => s.clearMessages)
   const select = useUi((s) => s.select)
 
-  const [draggingId, setDraggingId] = useState<string | null>(null)
-  const [dropPos, setDropPos] = useState<DropPos | null>(null)
+  // Drag à la souris/tactile ; 4px de tolérance pour ne pas gêner les clics.
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+  )
 
-  const endDrag = () => {
-    setDraggingId(null)
-    setDropPos(null)
+  const onDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return
+    const from = messages.findIndex((m) => m.id === active.id)
+    const to = messages.findIndex((m) => m.id === over.id)
+    if (from >= 0 && to >= 0) setMessages(arrayMove(messages, from, to))
   }
 
   return (
@@ -121,11 +135,7 @@ export function MessagesTab() {
       </div>
 
       {/* Liste des messages */}
-      <div
-        className="min-h-0 flex-1 overflow-y-auto p-3"
-        onDragEnd={endDrag}
-        onDrop={endDrag}
-      >
+      <div className="min-h-0 flex-1 overflow-y-auto p-3">
         {messages.length === 0 && (
           <div className="px-4 py-12 text-center text-[13px] leading-relaxed text-[var(--text-3)]">
             Conversation vide.
@@ -134,24 +144,21 @@ export function MessagesTab() {
             <b className="text-[var(--text-2)]">Script</b>.
           </div>
         )}
-        {messages.map((m) => (
-          <Row
-            key={m.id}
-            m={m}
-            dragging={draggingId === m.id}
-            dropPos={dropPos?.targetId === m.id ? dropPos : null}
-            onDragStart={() => setDraggingId(m.id)}
-            onDragOverRow={(before) => {
-              if (!draggingId || draggingId === m.id) return
-              setDropPos({ targetId: m.id, before })
-            }}
-            onDropRow={(before) => {
-              if (draggingId && draggingId !== m.id)
-                reorder(draggingId, m.id, before)
-              endDrag()
-            }}
-          />
-        ))}
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          modifiers={[restrictToVerticalAxis]}
+          onDragEnd={onDragEnd}
+        >
+          <SortableContext
+            items={messages.map((m) => m.id)}
+            strategy={verticalListSortingStrategy}
+          >
+            {messages.map((m) => (
+              <Row key={m.id} m={m} />
+            ))}
+          </SortableContext>
+        </DndContext>
       </div>
 
       <Composer />
@@ -162,78 +169,60 @@ export function MessagesTab() {
 
 // ------------------------------- Ligne -------------------------------------
 
-function Row({
-  m,
-  dragging,
-  dropPos,
-  onDragStart,
-  onDragOverRow,
-  onDropRow,
-}: {
-  m: Message
-  dragging: boolean
-  dropPos: DropPos | null
-  onDragStart: () => void
-  onDragOverRow: (before: boolean) => void
-  onDropRow: (before: boolean) => void
-}) {
+function Row({ m }: { m: Message }) {
   const update = useProject((s) => s.updateMessage)
   const remove = useProject((s) => s.removeMessage)
   const selectedId = useUi((s) => s.selectedId)
   const select = useUi((s) => s.select)
   const selected = selectedId === m.id
-  const ref = useRef<HTMLDivElement>(null)
+  const scrollRef = useRef<HTMLDivElement | null>(null)
+
+  // Tri animé : transform appliqué en continu pendant le drag, les autres
+  // lignes glissent pour faire de la place (dnd-kit).
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: m.id })
 
   useEffect(() => {
     if (selected)
-      ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+      scrollRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [selected])
 
   const isBubble = m.kind !== 'divider' && m.kind !== 'system'
   const mine = m.author === 'me'
 
-  const isBefore = (e: React.DragEvent) => {
-    const r = ref.current!.getBoundingClientRect()
-    return e.clientY < r.top + r.height / 2
-  }
-
   return (
     <div
-      ref={ref}
-      className="card mb-2 transition-[box-shadow,opacity,border-color]"
+      ref={(el) => {
+        setNodeRef(el)
+        scrollRef.current = el
+      }}
+      className="card relative mb-2"
       style={{
-        borderColor: selected ? 'var(--primary)' : 'var(--line)',
-        opacity: dragging ? 0.4 : 1,
-        boxShadow: dropPos
-          ? dropPos.before
-            ? '0 -3px 0 0 var(--select)'
-            : '0 3px 0 0 var(--select)'
+        transform: CSS.Transform.toString(transform),
+        transition,
+        zIndex: isDragging ? 10 : undefined,
+        borderColor: selected || isDragging ? 'var(--primary)' : 'var(--line)',
+        boxShadow: isDragging
+          ? '0 12px 28px -8px rgba(24,24,27,.28)'
           : selected
             ? '0 0 0 3px rgba(24,24,27,.06)'
             : undefined,
       }}
       onClick={() => select(m.id)}
-      onDragOver={(e) => {
-        e.preventDefault()
-        e.dataTransfer.dropEffect = 'move'
-        onDragOverRow(isBefore(e))
-      }}
-      onDrop={(e) => {
-        e.preventDefault()
-        onDropRow(isBefore(e))
-      }}
     >
       <div className="flex items-start gap-1.5 p-2">
         {/* Poignée de drag */}
         <span
-          draggable
-          className="mt-1.5 shrink-0 cursor-grab rounded-md p-1 text-[var(--text-3)] transition-colors select-none hover:bg-[#f4f4f5] hover:text-[var(--text-2)] active:cursor-grabbing"
+          {...attributes}
+          {...listeners}
+          className="mt-1.5 shrink-0 cursor-grab touch-none rounded-md p-1 text-[var(--text-3)] transition-colors select-none outline-none hover:bg-[#f4f4f5] hover:text-[var(--text-2)] active:cursor-grabbing"
           title="Glisser pour déplacer"
-          onDragStart={(e) => {
-            e.dataTransfer.setData('text/plain', m.id)
-            e.dataTransfer.effectAllowed = 'move'
-            onDragStart()
-          }}
         >
           <IcGrip size={14} />
         </span>
