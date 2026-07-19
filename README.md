@@ -82,7 +82,7 @@ src/
 
 - **Messages riches** : texte, image, vocal (forme d'onde), séparateur de
   date, message système ; heure, statut (envoyé ✓ / distribué ✓✓ / lu),
-  réactions emoji, « en train d'écrire ».
+  « en train d'écrire » ; réordonnancement au glisser-déposer.
 - **Mode script** : coller un dialogue entier (`>` moi, `<` l'autre,
   `Nom:`, `---` date, `//` système, lignes nues = alternance automatique).
 - **Heures auto** : répartition d'heures plausibles sur tous les messages.

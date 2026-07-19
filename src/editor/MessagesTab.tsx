@@ -6,19 +6,18 @@ import { readImageFile } from '../core/export'
 import {
   IcClock,
   IcClose,
-  IcCopy,
-  IcDown,
+  IcGrip,
   IcPlus,
   IcReset,
   IcScript,
   IcSparkle,
   IcTrash,
-  IcUp,
 } from './icons'
 
 // ---------------------------------------------------------------------------
-// Onglet Messages : composer type "chat", liste éditable, détails du
-// message sélectionné, mode script, heures automatiques.
+// Onglet Messages : composer type "chat", liste réordonnable au
+// glisser-déposer, suppression visible sur chaque ligne, mode script,
+// heures automatiques.
 // ---------------------------------------------------------------------------
 
 const KIND_LABEL: Record<MsgKind, string> = {
@@ -35,8 +34,6 @@ const STATUS_LABEL: Record<MsgStatus, string> = {
   delivered: 'Distribué ✓✓',
   read: 'Lu ✓✓',
 }
-
-const QUICK_REACTIONS = ['❤️', '😂', '👍', '😮', '😢', '🔥']
 
 /** Pastille de côté : Moi (noir) / Eux (gris) / Date / Sys. */
 function SideChip({
@@ -70,13 +67,28 @@ function SideChip({
   )
 }
 
+/** Position de dépôt pendant un glisser-déposer. */
+interface DropPos {
+  targetId: string
+  before: boolean
+}
+
 export function MessagesTab() {
   const messages = useProject((s) => s.messages)
+  const reorder = useProject((s) => s.reorderMessage)
   const [scriptOpen, setScriptOpen] = useState(false)
   const autoTimes = useProject((s) => s.autoTimes)
   const loadDemo = useProject((s) => s.loadDemo)
   const clearMessages = useProject((s) => s.clearMessages)
   const select = useUi((s) => s.select)
+
+  const [draggingId, setDraggingId] = useState<string | null>(null)
+  const [dropPos, setDropPos] = useState<DropPos | null>(null)
+
+  const endDrag = () => {
+    setDraggingId(null)
+    setDropPos(null)
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -109,7 +121,11 @@ export function MessagesTab() {
       </div>
 
       {/* Liste des messages */}
-      <div className="min-h-0 flex-1 overflow-y-auto p-3">
+      <div
+        className="min-h-0 flex-1 overflow-y-auto p-3"
+        onDragEnd={endDrag}
+        onDrop={endDrag}
+      >
         {messages.length === 0 && (
           <div className="px-4 py-12 text-center text-[13px] leading-relaxed text-[var(--text-3)]">
             Conversation vide.
@@ -119,7 +135,22 @@ export function MessagesTab() {
           </div>
         )}
         {messages.map((m) => (
-          <Row key={m.id} m={m} />
+          <Row
+            key={m.id}
+            m={m}
+            dragging={draggingId === m.id}
+            dropPos={dropPos?.targetId === m.id ? dropPos : null}
+            onDragStart={() => setDraggingId(m.id)}
+            onDragOverRow={(before) => {
+              if (!draggingId || draggingId === m.id) return
+              setDropPos({ targetId: m.id, before })
+            }}
+            onDropRow={(before) => {
+              if (draggingId && draggingId !== m.id)
+                reorder(draggingId, m.id, before)
+              endDrag()
+            }}
+          />
         ))}
       </div>
 
@@ -131,11 +162,23 @@ export function MessagesTab() {
 
 // ------------------------------- Ligne -------------------------------------
 
-function Row({ m }: { m: Message }) {
+function Row({
+  m,
+  dragging,
+  dropPos,
+  onDragStart,
+  onDragOverRow,
+  onDropRow,
+}: {
+  m: Message
+  dragging: boolean
+  dropPos: DropPos | null
+  onDragStart: () => void
+  onDragOverRow: (before: boolean) => void
+  onDropRow: (before: boolean) => void
+}) {
   const update = useProject((s) => s.updateMessage)
   const remove = useProject((s) => s.removeMessage)
-  const duplicate = useProject((s) => s.duplicateMessage)
-  const move = useProject((s) => s.moveMessage)
   const selectedId = useUi((s) => s.selectedId)
   const select = useUi((s) => s.select)
   const selected = selectedId === m.id
@@ -149,17 +192,52 @@ function Row({ m }: { m: Message }) {
   const isBubble = m.kind !== 'divider' && m.kind !== 'system'
   const mine = m.author === 'me'
 
+  const isBefore = (e: React.DragEvent) => {
+    const r = ref.current!.getBoundingClientRect()
+    return e.clientY < r.top + r.height / 2
+  }
+
   return (
     <div
       ref={ref}
-      className="card mb-2 transition-colors"
+      className="card mb-2 transition-[box-shadow,opacity,border-color]"
       style={{
         borderColor: selected ? 'var(--primary)' : 'var(--line)',
-        boxShadow: selected ? '0 0 0 3px rgba(24,24,27,.06)' : undefined,
+        opacity: dragging ? 0.4 : 1,
+        boxShadow: dropPos
+          ? dropPos.before
+            ? '0 -3px 0 0 var(--select)'
+            : '0 3px 0 0 var(--select)'
+          : selected
+            ? '0 0 0 3px rgba(24,24,27,.06)'
+            : undefined,
       }}
       onClick={() => select(m.id)}
+      onDragOver={(e) => {
+        e.preventDefault()
+        e.dataTransfer.dropEffect = 'move'
+        onDragOverRow(isBefore(e))
+      }}
+      onDrop={(e) => {
+        e.preventDefault()
+        onDropRow(isBefore(e))
+      }}
     >
-      <div className="flex items-start gap-2 p-2">
+      <div className="flex items-start gap-1.5 p-2">
+        {/* Poignée de drag */}
+        <span
+          draggable
+          className="mt-1.5 shrink-0 cursor-grab rounded-md p-1 text-[var(--text-3)] transition-colors select-none hover:bg-[#f4f4f5] hover:text-[var(--text-2)] active:cursor-grabbing"
+          title="Glisser pour déplacer"
+          onDragStart={(e) => {
+            e.dataTransfer.setData('text/plain', m.id)
+            e.dataTransfer.effectAllowed = 'move'
+            onDragStart()
+          }}
+        >
+          <IcGrip size={14} />
+        </span>
+
         <SideChip
           kind={isBubble ? 'bubble' : m.kind === 'divider' ? 'divider' : 'system'}
           mine={mine}
@@ -200,6 +278,19 @@ function Row({ m }: { m: Message }) {
             onChange={(e) => update(m.id, { text: e.target.value })}
           />
         )}
+
+        {/* Suppression, toujours visible */}
+        <button
+          className="mt-0.5 shrink-0 cursor-pointer rounded-lg border border-transparent p-1.5 text-[var(--text-3)] transition-colors hover:border-[#fecaca] hover:bg-[#fef2f2] hover:text-[#dc2626]"
+          title="Supprimer ce message"
+          onClick={(e) => {
+            e.stopPropagation()
+            remove(m.id)
+            if (selected) select(null)
+          }}
+        >
+          <IcTrash size={14} />
+        </button>
       </div>
 
       {/* Détails du message sélectionné */}
@@ -245,57 +336,7 @@ function Row({ m }: { m: Message }) {
                 )}
               </>
             )}
-            <span className="flex-1" />
-            <button className="btn !p-1.5" title="Monter" onClick={() => move(m.id, -1)}>
-              <IcUp size={13} />
-            </button>
-            <button className="btn !p-1.5" title="Descendre" onClick={() => move(m.id, 1)}>
-              <IcDown size={13} />
-            </button>
-            <button className="btn !p-1.5" title="Dupliquer" onClick={() => duplicate(m.id)}>
-              <IcCopy size={13} />
-            </button>
-            <button
-              className="btn btn-danger !p-1.5"
-              title="Supprimer"
-              onClick={() => {
-                remove(m.id)
-                select(null)
-              }}
-            >
-              <IcTrash size={13} />
-            </button>
           </div>
-          {isBubble && (
-            <div className="mt-2 flex flex-wrap items-center gap-1">
-              <span className="mr-1 text-[11px] text-[var(--text-2)]">Réaction</span>
-              {QUICK_REACTIONS.map((r) => (
-                <button
-                  key={r}
-                  className="cursor-pointer rounded-lg px-1.5 py-0.5 text-[14px] transition-colors hover:bg-[#f4f4f5]"
-                  style={{
-                    background: m.reaction === r ? '#f4f4f5' : 'transparent',
-                    boxShadow: m.reaction === r ? 'inset 0 0 0 1px var(--line-strong)' : undefined,
-                  }}
-                  onClick={() =>
-                    update(m.id, { reaction: m.reaction === r ? '' : r })
-                  }
-                >
-                  {r}
-                </button>
-              ))}
-              <input
-                className="field !w-14 !py-0.5 text-center"
-                placeholder="🤖"
-                value={
-                  m.reaction && !QUICK_REACTIONS.includes(m.reaction)
-                    ? m.reaction
-                    : ''
-                }
-                onChange={(e) => update(m.id, { reaction: e.target.value })}
-              />
-            </div>
-          )}
         </div>
       )}
     </div>

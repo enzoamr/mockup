@@ -76,3 +76,17 @@ export const IcSwap = (p: { size?: number }) => (
   <I d="M7 4v13m0 0-3-3m3 3 3-3M17 20V7m0 0-3 3m3-3 3 3" {...p} />
 )
 export const IcChevronDown = (p: { size?: number }) => <I d="M6 9l6 6 6-6" {...p} />
+
+/** Poignée de glisser-déposer (6 points). */
+export function IcGrip({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
+      {[6, 12, 18].map((y) => (
+        <React.Fragment key={y}>
+          <circle cx="9" cy={y} r="1.7" />
+          <circle cx="15" cy={y} r="1.7" />
+        </React.Fragment>
+      ))}
+    </svg>
+  )
+}

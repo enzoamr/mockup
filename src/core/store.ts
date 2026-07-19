@@ -22,8 +22,8 @@ interface ProjectActions {
   addMessage: (p: Partial<Message>) => string
   updateMessage: (id: string, p: Partial<Message>) => void
   removeMessage: (id: string) => void
-  duplicateMessage: (id: string) => void
-  moveMessage: (id: string, dir: -1 | 1) => void
+  /** Déplace le message `id` avant (ou après) le message `targetId`. */
+  reorderMessage: (id: string, targetId: string, before: boolean) => void
   setMessages: (messages: Message[]) => void
   clearMessages: () => void
   loadDemo: () => void
@@ -66,23 +66,16 @@ export const useProject = create<StudioStore>()(
       removeMessage: (id) =>
         set((s) => ({ messages: s.messages.filter((m) => m.id !== id) })),
 
-      duplicateMessage: (id) =>
+      reorderMessage: (id, targetId, before) =>
         set((s) => {
-          const i = s.messages.findIndex((m) => m.id === id)
-          if (i < 0) return {}
-          const copy = { ...s.messages[i], id: uid() }
+          if (id === targetId) return {}
+          const from = s.messages.findIndex((m) => m.id === id)
+          if (from < 0) return {}
           const messages = [...s.messages]
-          messages.splice(i + 1, 0, copy)
-          return { messages }
-        }),
-
-      moveMessage: (id, dir) =>
-        set((s) => {
-          const i = s.messages.findIndex((m) => m.id === id)
-          const j = i + dir
-          if (i < 0 || j < 0 || j >= s.messages.length) return {}
-          const messages = [...s.messages]
-          ;[messages[i], messages[j]] = [messages[j], messages[i]]
+          const [moved] = messages.splice(from, 1)
+          const to = messages.findIndex((m) => m.id === targetId)
+          if (to < 0) return {}
+          messages.splice(before ? to : to + 1, 0, moved)
           return { messages }
         }),
 

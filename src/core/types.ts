@@ -115,7 +115,7 @@ export function demoMessages(): Message[] {
     m({ author: 'me', text: 'Patience 😌', time: '21:03' }),
     m({ author: 'me', text: "C'est un studio pour créer des conversations fictives. Tu choisis l'app, le téléphone, et tu écris les deux côtés." }),
     m({ text: 'Attends… donc cette conversation est fausse ?', time: '21:04' }),
-    m({ author: 'me', text: 'Exactement. Tu viens de comprendre le concept 😄', time: '21:05', reaction: '😂' }),
+    m({ author: 'me', text: 'Exactement. Tu viens de comprendre le concept 😄', time: '21:05' }),
     m({ text: 'OK je suis bluffée. On dirait une vraie capture.' }),
     m({ author: 'me', text: 'Exporte-la en PNG et fais tourner 📸', time: '21:06', status: 'read' }),
   ]
