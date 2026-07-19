@@ -1,12 +1,22 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------------------
+   Design system du studio — clair, sobre, précis (inspiration shadcn/Geist).
+   Un seul accent (noir), surfaces blanches, bordures zinc, radius 10/14.
+--------------------------------------------------------------------------- */
+
 :root {
-  color-scheme: dark;
-  --panel: #12151c;
-  --panel-2: #171b24;
-  --line: #232936;
-  --accent: #7c5cff;
-  --accent-2: #4f8bff;
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --line: #e4e4e7;
+  --line-strong: #d4d4d8;
+  --text: #18181b;
+  --text-2: #71717a;
+  --text-3: #a1a1aa;
+  --primary: #18181b;
+  --primary-hover: #303034;
+  --select: #2563eb;
+  --canvas: #f4f4f5;
 }
 
 html, body, #root {
@@ -15,50 +25,99 @@ html, body, #root {
 
 body {
   margin: 0;
-  background: #0b0d12;
-  color: #e6e9f0;
+  background: var(--bg);
+  color: var(--text);
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
+  font-size: 13.5px;
 }
 
-/* Champs de formulaire du studio */
+/* ------------------------------- Contrôles ------------------------------- */
+
 .field {
-  @apply w-full rounded-lg border border-[#232936] bg-[#0e1118] px-2.5 py-1.5 text-[13px] text-slate-200 outline-none transition-colors placeholder:text-slate-600;
+  @apply w-full rounded-[10px] border bg-white px-3 py-2 text-[13.5px] outline-none transition-shadow;
+  border-color: var(--line);
+  color: var(--text);
+}
+.field::placeholder {
+  color: var(--text-3);
 }
 .field:focus {
-  border-color: #7c5cff;
+  border-color: var(--line-strong);
+  box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.07);
 }
 
 .btn {
-  @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#232936] bg-[#171b24] px-3 py-1.5 text-[13px] font-medium text-slate-200 transition-colors select-none;
+  @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border bg-white px-3 py-2 text-[13px] font-medium transition-colors select-none;
+  border-color: var(--line);
+  color: var(--text);
 }
 .btn:hover {
-  background: #1d2230;
+  background: #f4f4f5;
 }
-.btn-accent {
-  @apply border-transparent text-white;
-  background: linear-gradient(135deg, #7c5cff, #4f8bff);
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
-.btn-accent:hover {
-  filter: brightness(1.1);
-  background: linear-gradient(135deg, #7c5cff, #4f8bff);
+
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: var(--primary-hover);
+}
+
+.btn-ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+.btn-danger:hover {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #dc2626;
 }
 
 .lbl {
-  @apply mb-1 block text-[11px] font-semibold tracking-wide text-slate-500 uppercase;
+  @apply mb-1.5 block text-[11px] font-medium tracking-wide;
+  color: var(--text-2);
+}
+
+.card {
+  @apply rounded-[14px] border bg-white;
+  border-color: var(--line);
+}
+
+/* Contrôle segmenté (style iOS/Geist : fond gris, segment actif blanc) */
+.seg {
+  @apply inline-flex items-center gap-0.5 rounded-[10px] p-0.5;
+  background: #f4f4f5;
+}
+.seg-item {
+  @apply cursor-pointer rounded-[8px] px-2.5 py-1.5 text-[12.5px] font-medium transition-all;
+  color: var(--text-2);
+}
+.seg-item[data-active="true"] {
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.07), 0 0 0 1px rgba(0, 0, 0, 0.03);
 }
 
 /* Interrupteur */
 .switch {
-  @apply relative h-5 w-9 shrink-0 cursor-pointer rounded-full bg-[#2a3040] transition-colors;
+  @apply relative h-[22px] w-[38px] shrink-0 cursor-pointer rounded-full transition-colors;
+  background: #d4d4d8;
 }
 .switch[data-on="true"] {
-  background: #7c5cff;
+  background: var(--primary);
 }
 .switch::after {
   content: "";
-  @apply absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white transition-transform;
+  @apply absolute top-[2px] left-[2px] h-[18px] w-[18px] rounded-full bg-white transition-transform;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
 }
 .switch[data-on="true"]::after {
   transform: translateX(16px);
@@ -67,21 +126,22 @@ body {
 /* Scrollbars discrètes */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #2a3040 transparent;
+  scrollbar-color: #d4d4d8 transparent;
 }
 *::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 *::-webkit-scrollbar-thumb {
-  background: #2a3040;
+  background: #d4d4d8;
   border-radius: 4px;
 }
 *::-webkit-scrollbar-track {
   background: transparent;
 }
 
-/* Le rendu du téléphone ne doit jamais hériter des styles studio */
+/* ---------------------- Rendu du téléphone (aperçu) ---------------------- */
+
 .phone-screen {
   color: #000;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
@@ -107,7 +167,7 @@ body {
   content: "";
   position: absolute;
   inset: -3px;
-  border: 1.5px dashed #7c5cff;
+  border: 1.5px dashed var(--select);
   border-radius: 14px;
   pointer-events: none;
 }

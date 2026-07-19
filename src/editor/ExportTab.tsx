@@ -23,15 +23,12 @@ function Seg<T extends string | number>({
   onChange: (v: T) => void
 }) {
   return (
-    <div className="flex overflow-hidden rounded-lg border border-[#232936]">
+    <div className="seg flex w-full">
       {options.map((o) => (
         <button
           key={String(o.v)}
-          className="flex-1 cursor-pointer px-2 py-1.5 text-[12.5px] font-medium transition-colors"
-          style={{
-            background: value === o.v ? '#7c5cff' : '#171b24',
-            color: value === o.v ? '#fff' : '#9aa4b6',
-          }}
+          className="seg-item flex-1"
+          data-active={value === o.v}
           onClick={() => onChange(o.v)}
         >
           {o.label}
@@ -79,9 +76,9 @@ export function ExportTab() {
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto p-3">
-      <div className="lbl">Image</div>
-      <div className="flex flex-col gap-2.5 rounded-xl border border-[#232936] bg-[#171b24] p-3">
-        <div className="grid grid-cols-2 gap-2">
+      <div className="lbl px-0.5">Image</div>
+      <div className="card flex flex-col gap-3 p-3.5">
+        <div className="grid grid-cols-2 gap-2.5">
           <div>
             <span className="lbl">Format</span>
             <Seg
@@ -108,7 +105,7 @@ export function ExportTab() {
         </div>
         {format === 'png' && (
           <label className="flex cursor-pointer items-center justify-between">
-            <span className="text-[13px] text-slate-300">Fond transparent</span>
+            <span className="text-[13px]">Fond transparent</span>
             <span
               className="switch"
               data-on={transparent}
@@ -127,7 +124,7 @@ export function ExportTab() {
         </div>
         <div className="grid grid-cols-2 gap-2">
           <button
-            className="btn btn-accent"
+            className="btn btn-primary"
             disabled={!!busy}
             onClick={() =>
               run('download', () => exportImage({ format, scale, transparent }, name))
@@ -147,14 +144,14 @@ export function ExportTab() {
             {busy === 'copy' ? 'Copie…' : done === 'copy' ? 'Copié ✓' : 'Copier'}
           </button>
         </div>
-        <div className="text-[11.5px] leading-relaxed text-slate-500">
+        <div className="text-[11.5px] leading-relaxed text-[var(--text-3)]">
           L'image est capturée à la taille réelle de l'appareil × la
           définition choisie (2× ≈ qualité Retina).
         </div>
       </div>
 
-      <div className="lbl mt-4">Projet</div>
-      <div className="flex flex-col gap-2 rounded-xl border border-[#232936] bg-[#171b24] p-3">
+      <div className="lbl mt-4 px-0.5">Projet</div>
+      <div className="card flex flex-col gap-2 p-3.5">
         <div className="grid grid-cols-2 gap-2">
           <button
             className="btn"
@@ -184,14 +181,14 @@ export function ExportTab() {
           }}
         />
         <button
-          className="btn hover:!bg-red-500/20"
+          className="btn btn-danger"
           onClick={() => {
             if (confirm('Réinitialiser tout le projet ?')) resetProject()
           }}
         >
           <IcReset size={14} /> Réinitialiser le projet
         </button>
-        <div className="text-[11.5px] leading-relaxed text-slate-500">
+        <div className="text-[11.5px] leading-relaxed text-[var(--text-3)]">
           Le projet est aussi sauvegardé automatiquement dans ce navigateur.
         </div>
       </div>

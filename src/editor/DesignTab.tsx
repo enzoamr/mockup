@@ -10,10 +10,8 @@ import { Avatar } from '../skins/shared'
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="mb-4">
-      <div className="lbl">{title}</div>
-      <div className="flex flex-col gap-2.5 rounded-xl border border-[#232936] bg-[#171b24] p-3">
-        {children}
-      </div>
+      <div className="lbl px-0.5">{title}</div>
+      <div className="card flex flex-col gap-3 p-3.5">{children}</div>
     </div>
   )
 }
@@ -29,7 +27,7 @@ function SwitchRow({
 }) {
   return (
     <label className="flex cursor-pointer items-center justify-between gap-2">
-      <span className="text-[13px] text-slate-300">{label}</span>
+      <span className="text-[13px]">{label}</span>
       <span className="switch" data-on={on} onClick={() => onChange(!on)} />
     </label>
   )
@@ -48,12 +46,15 @@ export function DesignTab() {
         <div className="flex items-center gap-3">
           <Avatar src={chat.contactAvatar} name={chat.contactName} size={44} />
           <div className="flex gap-1.5">
-            <button className="btn !py-1 !text-[12px]" onClick={() => avatarInput.current?.click()}>
+            <button
+              className="btn !px-2.5 !py-1.5 !text-[12px]"
+              onClick={() => avatarInput.current?.click()}
+            >
               Photo…
             </button>
             {chat.contactAvatar && (
               <button
-                className="btn !py-1 !text-[12px]"
+                className="btn !px-2.5 !py-1.5 !text-[12px]"
                 onClick={() => patchChat({ contactAvatar: null })}
               >
                 Retirer
@@ -95,9 +96,9 @@ export function DesignTab() {
           onChange={(v) => patchChat({ verified: v })}
         />
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[13px] text-slate-300">Non-lus (flèche retour)</span>
+          <span className="text-[13px]">Non-lus (flèche retour)</span>
           <input
-            className="field !w-16 !py-1 text-center"
+            className="field !w-16 !py-1.5 text-center"
             type="number"
             min={0}
             value={chat.unreadBadge}
@@ -134,23 +135,25 @@ export function DesignTab() {
           onChange={(v) => patchDevice({ showFrame: v })}
         />
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[13px] text-slate-300">Heure</span>
+          <span className="text-[13px]">Heure</span>
           <input
-            className="field !w-20 !py-1 text-center"
+            className="field !w-20 !py-1.5 text-center"
             value={device.time}
             onChange={(e) => patchDevice({ time: e.target.value })}
           />
         </div>
         <div>
           <div className="flex items-center justify-between">
-            <span className="text-[13px] text-slate-300">Batterie</span>
-            <span className="text-[12px] text-slate-500">{device.batteryLevel} %</span>
+            <span className="text-[13px]">Batterie</span>
+            <span className="text-[12px] text-[var(--text-2)]">
+              {device.batteryLevel} %
+            </span>
           </div>
           <input
             type="range"
             min={1}
             max={100}
-            className="w-full accent-[#7c5cff]"
+            className="w-full accent-[var(--primary)]"
             value={device.batteryLevel}
             onChange={(e) => patchDevice({ batteryLevel: Number(e.target.value) })}
           />
@@ -172,14 +175,16 @@ export function DesignTab() {
         />
         <div>
           <div className="flex items-center justify-between">
-            <span className="text-[13px] text-slate-300">Signal cellulaire</span>
-            <span className="text-[12px] text-slate-500">{device.signalBars}/4</span>
+            <span className="text-[13px]">Signal cellulaire</span>
+            <span className="text-[12px] text-[var(--text-2)]">
+              {device.signalBars}/4
+            </span>
           </div>
           <input
             type="range"
             min={0}
             max={4}
-            className="w-full accent-[#7c5cff]"
+            className="w-full accent-[var(--primary)]"
             value={device.signalBars}
             onChange={(e) => patchDevice({ signalBars: Number(e.target.value) })}
           />

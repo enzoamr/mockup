@@ -48,7 +48,8 @@ export function Preview() {
       className="absolute inset-0 flex items-center justify-center overflow-hidden"
       onClick={() => select(null)}
       style={{
-        backgroundImage: 'radial-gradient(#1a1f2c 1.2px, transparent 1.2px)',
+        background: 'var(--canvas)',
+        backgroundImage: 'radial-gradient(#dcdce0 1.2px, transparent 1.2px)',
         backgroundSize: '24px 24px',
       }}
     >

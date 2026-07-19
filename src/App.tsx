@@ -9,8 +9,8 @@ import { ExportTab } from './editor/ExportTab'
 import { IcChevronDown, IcFit, IcMoon } from './editor/icons'
 
 // ---------------------------------------------------------------------------
-// Le studio : barre du haut (app, OS, zoom, export), panneau éditeur
-// (Messages / Apparence / Export) et aperçu du téléphone.
+// Le studio — thème clair sobre (inspiration shadcn/Geist) : barre du haut,
+// panneau éditeur (Messages / Apparence / Export), aperçu du téléphone.
 // Responsive : panneau à gauche sur desktop, en bas sur mobile.
 // ---------------------------------------------------------------------------
 
@@ -33,79 +33,79 @@ function TopBar() {
   const skin = getSkin(skinId)
 
   return (
-    <header className="flex h-13 shrink-0 items-center gap-2 overflow-x-auto border-b border-[#232936] bg-[#0e1017] px-3">
+    <header className="flex h-14 shrink-0 items-center gap-2.5 border-b border-[var(--line)] bg-white px-3 sm:px-4">
       {/* Logo */}
-      <div className="mr-1 flex shrink-0 items-center gap-2">
-        <span
-          className="flex h-7 w-7 items-center justify-center rounded-lg text-[13px] font-black text-white"
-          style={{ background: 'linear-gradient(135deg,#7c5cff,#4f8bff)' }}
-        >
+      <div className="flex shrink-0 items-center gap-2.5 sm:mr-2">
+        <span className="flex h-7 w-7 items-center justify-center rounded-[9px] bg-[var(--primary)] text-[13px] font-bold text-white">
           M
         </span>
-        <span className="hidden text-[14px] font-bold tracking-tight sm:block">
+        <span className="hidden text-[14px] font-semibold tracking-tight lg:block">
           Mockup&nbsp;Studio
         </span>
       </div>
 
-      {/* Sélecteur d'app */}
-      <button
-        className="btn shrink-0 !gap-2"
-        onClick={() => setSkinPickerOpen(true)}
-        title="Changer d'app (le même projet s'adapte instantanément)"
-      >
-        <span
-          className="flex h-5 w-5 items-center justify-center rounded-md text-[11px] font-bold text-white"
-          style={{ background: skin.brandColor }}
+      {/* Contrôles du milieu — scrollables sur petit écran */}
+      <div className="flex min-w-0 flex-1 items-center gap-2.5 overflow-x-auto">
+        {/* Sélecteur d'app */}
+        <button
+          className="btn shrink-0 !gap-2 !pl-2.5"
+          onClick={() => setSkinPickerOpen(true)}
+          title="Changer d'app — le même projet s'adapte instantanément"
         >
-          {skin.icon ?? skin.name[0]}
-        </span>
-        {skin.name}
-        <IcChevronDown size={13} />
-      </button>
+          <span
+            className="h-2.5 w-2.5 rounded-full"
+            style={{ background: skin.brandColor }}
+          />
+          {skin.name}
+          <span className="text-[var(--text-3)]">
+            <IcChevronDown size={13} />
+          </span>
+        </button>
 
-      {/* OS */}
-      <div className="flex shrink-0 overflow-hidden rounded-lg border border-[#232936]">
-        {(['ios', 'android'] as const).map((o) => (
-          <button
-            key={o}
-            className="cursor-pointer px-2.5 py-1.5 text-[12.5px] font-medium transition-colors"
-            style={{
-              background: os === o ? '#7c5cff' : '#171b24',
-              color: os === o ? '#fff' : '#9aa4b6',
-            }}
-            onClick={() => patchDevice({ os: o })}
-          >
-            {o === 'ios' ? 'iPhone' : 'Android'}
+        {/* OS */}
+        <div className="seg shrink-0">
+          {(['ios', 'android'] as const).map((o) => (
+            <button
+              key={o}
+              className="seg-item"
+              data-active={os === o}
+              onClick={() => patchDevice({ os: o })}
+            >
+              {o === 'ios' ? 'iPhone' : 'Android'}
+            </button>
+          ))}
+        </div>
+
+        {/* Mode sombre du chat */}
+        <button
+          className={`btn shrink-0 !px-2.5 ${dark ? '!bg-[var(--primary)] !text-white !border-[var(--primary)]' : ''}`}
+          title="Mode sombre de l'app imitée"
+          onClick={() => patchChat({ darkMode: !dark })}
+        >
+          <IcMoon size={15} />
+        </button>
+
+        <span className="flex-1" />
+
+        {/* Zoom */}
+        <div className="seg hidden shrink-0 md:inline-flex">
+          <button className="seg-item" onClick={() => setZoom(zoom - 0.15)}>
+            −
           </button>
-        ))}
+          <button
+            className="seg-item"
+            title="Ajuster à l'écran"
+            onClick={() => setZoom(1)}
+          >
+            <IcFit size={13} />
+          </button>
+          <button className="seg-item" onClick={() => setZoom(zoom + 0.15)}>
+            +
+          </button>
+        </div>
       </div>
 
-      {/* Mode sombre du chat */}
-      <button
-        className="btn shrink-0 !px-2"
-        title="Mode sombre de l'app"
-        style={dark ? { borderColor: '#7c5cff', color: '#b39fff' } : undefined}
-        onClick={() => patchChat({ darkMode: !dark })}
-      >
-        <IcMoon size={15} />
-      </button>
-
-      <span className="flex-1" />
-
-      {/* Zoom */}
-      <div className="hidden shrink-0 items-center gap-1 md:flex">
-        <button className="btn !px-2.5" onClick={() => setZoom(zoom - 0.15)}>
-          −
-        </button>
-        <button className="btn !px-2" title="Ajuster à l'écran" onClick={() => setZoom(1)}>
-          <IcFit size={14} />
-        </button>
-        <button className="btn !px-2.5" onClick={() => setZoom(zoom + 0.15)}>
-          +
-        </button>
-      </div>
-
-      <button className="btn btn-accent shrink-0" onClick={() => setTab('export')}>
+      <button className="btn btn-primary shrink-0" onClick={() => setTab('export')}>
         Exporter
       </button>
     </header>
@@ -116,21 +116,20 @@ function Panel() {
   const tab = useUi((s) => s.tab)
   const setTab = useUi((s) => s.setTab)
   return (
-    <aside className="order-2 flex h-[46%] w-full shrink-0 flex-col border-t border-[#232936] bg-[#12151c] lg:order-1 lg:h-auto lg:w-[380px] lg:border-t-0 lg:border-r">
-      <nav className="flex shrink-0 border-b border-[#232936]">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            className="flex-1 cursor-pointer border-b-2 px-2 py-2.5 text-[13px] font-medium transition-colors"
-            style={{
-              borderColor: tab === t.id ? '#7c5cff' : 'transparent',
-              color: tab === t.id ? '#e6e9f0' : '#77809380',
-            }}
-            onClick={() => setTab(t.id)}
-          >
-            {t.label}
-          </button>
-        ))}
+    <aside className="order-2 flex h-[46%] w-full shrink-0 flex-col border-t border-[var(--line)] bg-white lg:order-1 lg:h-auto lg:w-[380px] lg:border-t-0 lg:border-r">
+      <nav className="shrink-0 p-3 pb-0">
+        <div className="seg flex w-full">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              className="seg-item flex-1"
+              data-active={tab === t.id}
+              onClick={() => setTab(t.id)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
       </nav>
       {tab === 'messages' && <MessagesTab />}
       {tab === 'design' && <DesignTab />}

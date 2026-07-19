@@ -257,7 +257,7 @@ function IosShell({ children }: { children: React.ReactNode }) {
           padding: 2.5,
           background:
             'linear-gradient(160deg, #4a4a50 0%, #232327 30%, #3c3c42 60%, #1c1c20 100%)',
-          boxShadow: '0 24px 60px rgba(0,0,0,.5)',
+          boxShadow: '0 25px 50px -12px rgba(0,0,0,.28)',
         }}
       >
         <div style={{ borderRadius: 63.5, padding: 11, background: '#050506' }}>
@@ -279,7 +279,7 @@ function AndroidShell({ children }: { children: React.ReactNode }) {
           padding: 2.5,
           background:
             'linear-gradient(160deg, #55565c 0%, #26272b 40%, #45464c 70%, #202126 100%)',
-          boxShadow: '0 24px 60px rgba(0,0,0,.5)',
+          boxShadow: '0 25px 50px -12px rgba(0,0,0,.28)',
         }}
       >
         <div style={{ borderRadius: 37.5, padding: 8, background: '#060607' }}>

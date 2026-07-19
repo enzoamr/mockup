@@ -38,6 +38,38 @@ const STATUS_LABEL: Record<MsgStatus, string> = {
 
 const QUICK_REACTIONS = ['❤️', '😂', '👍', '😮', '😢', '🔥']
 
+/** Pastille de côté : Moi (noir) / Eux (gris) / Date / Sys. */
+function SideChip({
+  kind,
+  mine,
+  onClick,
+  title,
+}: {
+  kind: 'bubble' | 'divider' | 'system'
+  mine?: boolean
+  onClick?: (e: React.MouseEvent) => void
+  title?: string
+}) {
+  const label =
+    kind === 'bubble' ? (mine ? 'Moi' : 'Eux') : kind === 'divider' ? 'Date' : 'Sys'
+  return (
+    <button
+      className="mt-0.5 w-11 shrink-0 cursor-pointer rounded-lg px-1.5 py-1.5 text-[11px] font-semibold transition-colors"
+      style={
+        kind === 'bubble'
+          ? mine
+            ? { background: 'var(--primary)', color: '#fff' }
+            : { background: '#f4f4f5', color: 'var(--text-2)' }
+          : { background: '#fafafa', color: 'var(--text-3)', cursor: 'default' }
+      }
+      title={title}
+      onClick={onClick}
+    >
+      {label}
+    </button>
+  )
+}
+
 export function MessagesTab() {
   const messages = useProject((s) => s.messages)
   const [scriptOpen, setScriptOpen] = useState(false)
@@ -49,22 +81,22 @@ export function MessagesTab() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {/* Barre d'outils */}
-      <div className="flex flex-wrap gap-1.5 border-b border-[#232936] p-2.5">
-        <button className="btn !py-1 !text-[12px]" onClick={() => setScriptOpen(true)}>
+      <div className="flex flex-wrap gap-1.5 px-3 pt-2.5 pb-1">
+        <button className="btn !px-2.5 !py-1.5 !text-[12px]" onClick={() => setScriptOpen(true)}>
           <IcScript size={13} /> Script
         </button>
         <button
-          className="btn !py-1 !text-[12px]"
+          className="btn !px-2.5 !py-1.5 !text-[12px]"
           title="Répartir automatiquement des heures plausibles"
           onClick={autoTimes}
         >
           <IcClock size={13} /> Heures auto
         </button>
-        <button className="btn !py-1 !text-[12px]" onClick={loadDemo}>
+        <button className="btn !px-2.5 !py-1.5 !text-[12px]" onClick={loadDemo}>
           <IcSparkle size={13} /> Démo
         </button>
         <button
-          className="btn !py-1 !text-[12px]"
+          className="btn btn-danger !px-2.5 !py-1.5 !text-[12px]"
           onClick={() => {
             if (confirm('Vider toute la conversation ?')) {
               clearMessages()
@@ -77,13 +109,13 @@ export function MessagesTab() {
       </div>
 
       {/* Liste des messages */}
-      <div className="min-h-0 flex-1 overflow-y-auto p-2.5">
+      <div className="min-h-0 flex-1 overflow-y-auto p-3">
         {messages.length === 0 && (
-          <div className="px-4 py-10 text-center text-[13px] leading-relaxed text-slate-500">
+          <div className="px-4 py-12 text-center text-[13px] leading-relaxed text-[var(--text-3)]">
             Conversation vide.
             <br />
             Écris un message ci-dessous, ou colle un dialogue entier avec{' '}
-            <b>Script</b>.
+            <b className="text-[var(--text-2)]">Script</b>.
           </div>
         )}
         {messages.map((m) => (
@@ -120,42 +152,34 @@ function Row({ m }: { m: Message }) {
   return (
     <div
       ref={ref}
-      className="mb-1.5 rounded-xl border transition-colors"
+      className="card mb-2 transition-colors"
       style={{
-        borderColor: selected ? '#7c5cff' : '#232936',
-        background: selected ? '#7c5cff0d' : '#171b24',
+        borderColor: selected ? 'var(--primary)' : 'var(--line)',
+        boxShadow: selected ? '0 0 0 3px rgba(24,24,27,.06)' : undefined,
       }}
       onClick={() => select(m.id)}
     >
       <div className="flex items-start gap-2 p-2">
-        {/* Côté */}
-        {isBubble ? (
-          <button
-            className="mt-0.5 w-11 shrink-0 cursor-pointer rounded-md px-1.5 py-1 text-[11px] font-bold"
-            style={{
-              background: mine ? '#7c5cff2b' : '#2a3040',
-              color: mine ? '#b39fff' : '#9aa4b6',
-            }}
-            title="Changer de côté"
-            onClick={(e) => {
-              e.stopPropagation()
-              update(m.id, { author: mine ? 'them' : 'me' })
-            }}
-          >
-            {mine ? 'Moi' : 'Eux'}
-          </button>
-        ) : (
-          <span className="mt-0.5 w-11 shrink-0 rounded-md bg-[#2a3040] px-1.5 py-1 text-center text-[11px] font-bold text-slate-400">
-            {m.kind === 'divider' ? 'Date' : 'Sys'}
-          </span>
-        )}
+        <SideChip
+          kind={isBubble ? 'bubble' : m.kind === 'divider' ? 'divider' : 'system'}
+          mine={mine}
+          title={isBubble ? 'Changer de côté' : undefined}
+          onClick={
+            isBubble
+              ? (e) => {
+                  e.stopPropagation()
+                  update(m.id, { author: mine ? 'them' : 'me' })
+                }
+              : undefined
+          }
+        />
 
         {/* Contenu */}
         {m.kind === 'image' ? (
           <ImageCell m={m} />
         ) : m.kind === 'audio' ? (
           <div className="flex flex-1 items-center gap-2">
-            <span className="text-[12px] text-slate-400">Vocal de</span>
+            <span className="text-[12px] text-[var(--text-2)]">Vocal de</span>
             <input
               className="field !w-16 !py-1 text-center"
               type="number"
@@ -165,7 +189,7 @@ function Row({ m }: { m: Message }) {
                 update(m.id, { audioSeconds: Number(e.target.value) || 1 })
               }
             />
-            <span className="text-[12px] text-slate-400">sec</span>
+            <span className="text-[12px] text-[var(--text-2)]">sec</span>
           </div>
         ) : (
           <textarea
@@ -180,10 +204,13 @@ function Row({ m }: { m: Message }) {
 
       {/* Détails du message sélectionné */}
       {selected && (
-        <div className="border-t border-[#232936] p-2" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="border-t border-[var(--line)] p-2"
+          onClick={(e) => e.stopPropagation()}
+        >
           <div className="flex flex-wrap items-center gap-1.5">
             <select
-              className="field !w-auto !py-1"
+              className="field !w-auto !py-1.5"
               value={m.kind}
               onChange={(e) => update(m.id, { kind: e.target.value as MsgKind })}
             >
@@ -196,14 +223,14 @@ function Row({ m }: { m: Message }) {
             {isBubble && (
               <>
                 <input
-                  className="field !w-[72px] !py-1 text-center"
+                  className="field !w-[70px] !py-1.5 text-center"
                   placeholder="21:04"
                   value={m.time ?? ''}
                   onChange={(e) => update(m.id, { time: e.target.value })}
                 />
                 {mine && (
                   <select
-                    className="field !w-auto !py-1"
+                    className="field !w-auto !py-1.5"
                     value={m.status}
                     onChange={(e) =>
                       update(m.id, { status: e.target.value as MsgStatus })
@@ -229,7 +256,7 @@ function Row({ m }: { m: Message }) {
               <IcCopy size={13} />
             </button>
             <button
-              className="btn !p-1.5 hover:!bg-red-500/20"
+              className="btn btn-danger !p-1.5"
               title="Supprimer"
               onClick={() => {
                 remove(m.id)
@@ -240,14 +267,15 @@ function Row({ m }: { m: Message }) {
             </button>
           </div>
           {isBubble && (
-            <div className="mt-1.5 flex flex-wrap items-center gap-1">
-              <span className="text-[11px] text-slate-500">Réaction :</span>
+            <div className="mt-2 flex flex-wrap items-center gap-1">
+              <span className="mr-1 text-[11px] text-[var(--text-2)]">Réaction</span>
               {QUICK_REACTIONS.map((r) => (
                 <button
                   key={r}
-                  className="cursor-pointer rounded-md px-1.5 py-0.5 text-[14px] transition-colors hover:bg-[#2a3040]"
+                  className="cursor-pointer rounded-lg px-1.5 py-0.5 text-[14px] transition-colors hover:bg-[#f4f4f5]"
                   style={{
-                    background: m.reaction === r ? '#7c5cff33' : 'transparent',
+                    background: m.reaction === r ? '#f4f4f5' : 'transparent',
+                    boxShadow: m.reaction === r ? 'inset 0 0 0 1px var(--line-strong)' : undefined,
                   }}
                   onClick={() =>
                     update(m.id, { reaction: m.reaction === r ? '' : r })
@@ -280,15 +308,14 @@ function ImageCell({ m }: { m: Message }) {
   return (
     <div className="flex flex-1 items-center gap-2">
       {m.image ? (
-        <img
-          src={m.image}
-          alt=""
-          className="h-10 w-10 rounded-md object-cover"
-        />
+        <img src={m.image} alt="" className="h-10 w-10 rounded-lg object-cover" />
       ) : (
-        <span className="text-[12px] text-slate-500">Aucune image</span>
+        <span className="text-[12px] text-[var(--text-3)]">Aucune image</span>
       )}
-      <button className="btn !py-1 !text-[12px]" onClick={() => inputRef.current?.click()}>
+      <button
+        className="btn !px-2.5 !py-1.5 !text-[12px]"
+        onClick={() => inputRef.current?.click()}
+      >
         Choisir…
       </button>
       <input
@@ -323,15 +350,16 @@ function Composer() {
   }
 
   return (
-    <div className="border-t border-[#232936] p-2.5">
+    <div className="border-t border-[var(--line)] p-3">
       <div className="flex items-end gap-1.5">
         <button
-          className="shrink-0 cursor-pointer rounded-lg px-2.5 py-2 text-[12px] font-bold transition-colors"
-          style={{
-            background: author === 'me' ? '#7c5cff2b' : '#2a3040',
-            color: author === 'me' ? '#b39fff' : '#9aa4b6',
-          }}
-          title="Côté de l'expéditeur (Alt+Entrée pour envoyer de l'autre côté)"
+          className="shrink-0 cursor-pointer rounded-[10px] px-2.5 py-2 text-[12px] font-semibold transition-colors"
+          style={
+            author === 'me'
+              ? { background: 'var(--primary)', color: '#fff' }
+              : { background: '#f4f4f5', color: 'var(--text-2)' }
+          }
+          title="Côté de l'expéditeur — Alt+Entrée pour envoyer de l'autre côté"
           onClick={() => setAuthor(author === 'me' ? 'them' : 'me')}
         >
           {author === 'me' ? 'Moi' : 'Eux'}
@@ -339,7 +367,7 @@ function Composer() {
         <textarea
           className="field !min-h-0 flex-1 resize-none"
           rows={Math.min(4, Math.max(1, text.split('\n').length))}
-          placeholder="Écrire un message… (Entrée pour ajouter)"
+          placeholder="Écrire un message…"
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
@@ -353,13 +381,12 @@ function Composer() {
             }
           }}
         />
-        <button className="btn btn-accent !p-2" title="Ajouter" onClick={() => send()}>
-          <IcPlus size={16} />
+        <button className="btn btn-primary !p-2.5" title="Ajouter" onClick={() => send()}>
+          <IcPlus size={15} />
         </button>
       </div>
-      <div className="mt-1.5 text-[11px] text-slate-600">
-        Entrée : ajouter · Maj+Entrée : retour ligne · Alt+Entrée : envoyer de
-        l'autre côté
+      <div className="mt-1.5 text-[11px] text-[var(--text-3)]">
+        Entrée : ajouter · Maj+Entrée : retour ligne · Alt+Entrée : autre côté
       </div>
     </div>
   )
@@ -376,20 +403,20 @@ function ScriptModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[540px] rounded-2xl border border-[#232936] bg-[#12151c] shadow-2xl"
+        className="card w-full max-w-[540px] !rounded-2xl shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[#232936] p-3">
-          <div className="text-sm font-semibold">Mode script — coller un dialogue</div>
-          <button className="btn !px-2 !py-1" onClick={onClose}>
+        <div className="flex items-center justify-between border-b border-[var(--line)] p-4 py-3">
+          <div className="text-[14px] font-semibold">Mode script — coller un dialogue</div>
+          <button className="btn btn-ghost !p-1.5" onClick={onClose}>
             <IcClose size={14} />
           </button>
         </div>
-        <div className="p-3">
+        <div className="p-4">
           <textarea
             autoFocus
             className="field h-48 resize-none font-mono !text-[12.5px]"
@@ -397,26 +424,27 @@ function ScriptModal({ onClose }: { onClose: () => void }) {
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
-          <div className="mt-2 text-[11.5px] leading-relaxed text-slate-500">
+          <div className="mt-2.5 text-[12px] leading-relaxed text-[var(--text-2)]">
             <b>&gt;</b> moi · <b>&lt;</b> l'autre · <b>Nom:</b> attribution par
             nom · <b>---</b> séparateur de date · <b>//</b> message système ·
             ligne nue : alternance automatique
           </div>
-          <label className="mt-2 flex cursor-pointer items-center gap-2 text-[12.5px] text-slate-400">
+          <label className="mt-2.5 flex cursor-pointer items-center gap-2 text-[12.5px] text-[var(--text-2)]">
             <input
               type="checkbox"
+              className="accent-[var(--primary)]"
               checked={replace}
               onChange={(e) => setReplace(e.target.checked)}
             />
             Remplacer la conversation actuelle
           </label>
         </div>
-        <div className="flex justify-end gap-2 border-t border-[#232936] p-3">
+        <div className="flex justify-end gap-2 border-t border-[var(--line)] p-4 py-3">
           <button className="btn" onClick={onClose}>
             Annuler
           </button>
           <button
-            className="btn btn-accent"
+            className="btn btn-primary"
             onClick={() => {
               const parsed = parseScript(text, chat)
               if (!parsed.length) return
@@ -424,7 +452,7 @@ function ScriptModal({ onClose }: { onClose: () => void }) {
               onClose()
             }}
           >
-            Générer {text.trim() ? `(${parseScript(text, chat).length})` : ''}
+            Générer{text.trim() ? ` (${parseScript(text, chat).length})` : ''}
           </button>
         </div>
       </div>
