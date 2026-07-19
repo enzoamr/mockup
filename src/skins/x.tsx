@@ -179,22 +179,38 @@ function View({ p, os }: SkinProps) {
               strokeLinejoin="round"
             />
           </svg>
-          <Avatar src={p.chat.contactAvatar} name={p.chat.contactName} size={32} />
-          <div style={{ flex: 1, minWidth: 0 }}>
+          {/* Bloc centré comme la vraie app : avatar + nom (+ badge) */}
+          <div
+            style={{
+              flex: 1,
+              minWidth: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 1,
+            }}
+          >
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 3,
-                color: c.text,
-                fontSize: 16,
-                fontWeight: 700,
-                lineHeight: '20px',
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
+                gap: 7,
+                minWidth: 0,
               }}
             >
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <Avatar src={p.chat.contactAvatar} name={p.chat.contactName} size={26} />
+              <span
+                style={{
+                  color: c.text,
+                  fontSize: 16,
+                  fontWeight: 700,
+                  lineHeight: '20px',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  maxWidth: 190,
+                }}
+              >
                 {p.chat.contactName}
               </span>
               {p.chat.verified && <VerifiedBadge />}
@@ -203,11 +219,9 @@ function View({ p, os }: SkinProps) {
               <div
                 style={{
                   color: c.sub,
-                  fontSize: 12.5,
-                  lineHeight: '15px',
+                  fontSize: 12,
+                  lineHeight: '14px',
                   whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
                 }}
               >
                 {p.chat.contactSubtitle}
