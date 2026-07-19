@@ -2,16 +2,22 @@ import React, { useRef } from 'react'
 import { useProject } from '../core/store'
 import { readImageFile } from '../core/export'
 import { Avatar } from '../skins/shared'
+import { Button } from '../ui/button'
+import { Input, Label } from '../ui/field'
+import { Slider, Switch } from '../ui/controls'
 
 // ---------------------------------------------------------------------------
 // Onglet Apparence : contact, options de discussion, téléphone & status bar.
+// Contrôles Radix (switch, slider) — précis, accessibles, animés.
 // ---------------------------------------------------------------------------
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="mb-4">
-      <div className="lbl px-0.5">{title}</div>
-      <div className="card flex flex-col gap-3 p-3.5">{children}</div>
+      <Label className="px-0.5">{title}</Label>
+      <div className="flex flex-col gap-3.5 rounded-[14px] border border-zinc-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(0,0,0,.03)]">
+        {children}
+      </div>
     </div>
   )
 }
@@ -28,7 +34,7 @@ function SwitchRow({
   return (
     <label className="flex cursor-pointer items-center justify-between gap-2">
       <span className="text-[13px]">{label}</span>
-      <span className="switch" data-on={on} onClick={() => onChange(!on)} />
+      <Switch checked={on} onCheckedChange={onChange} />
     </label>
   )
 }
@@ -46,19 +52,13 @@ export function DesignTab() {
         <div className="flex items-center gap-3">
           <Avatar src={chat.contactAvatar} name={chat.contactName} size={44} />
           <div className="flex gap-1.5">
-            <button
-              className="btn !px-2.5 !py-1.5 !text-[12px]"
-              onClick={() => avatarInput.current?.click()}
-            >
+            <Button size="sm" onClick={() => avatarInput.current?.click()}>
               Photo…
-            </button>
+            </Button>
             {chat.contactAvatar && (
-              <button
-                className="btn !px-2.5 !py-1.5 !text-[12px]"
-                onClick={() => patchChat({ contactAvatar: null })}
-              >
+              <Button size="sm" onClick={() => patchChat({ contactAvatar: null })}>
                 Retirer
-              </button>
+              </Button>
             )}
           </div>
           <input
@@ -74,17 +74,15 @@ export function DesignTab() {
           />
         </div>
         <div>
-          <span className="lbl">Nom</span>
-          <input
-            className="field"
+          <Label>Nom</Label>
+          <Input
             value={chat.contactName}
             onChange={(e) => patchChat({ contactName: e.target.value })}
           />
         </div>
         <div>
-          <span className="lbl">Sous-titre (statut)</span>
-          <input
-            className="field"
+          <Label>Sous-titre (statut)</Label>
+          <Input
             placeholder="en ligne, Actif il y a 2 h…"
             value={chat.contactSubtitle}
             onChange={(e) => patchChat({ contactSubtitle: e.target.value })}
@@ -97,8 +95,8 @@ export function DesignTab() {
         />
         <div className="flex items-center justify-between gap-2">
           <span className="text-[13px]">Non-lus (flèche retour)</span>
-          <input
-            className="field !w-16 !py-1.5 text-center"
+          <Input
+            className="!w-16 !py-1.5 text-center"
             type="number"
             min={0}
             value={chat.unreadBadge}
@@ -106,9 +104,8 @@ export function DesignTab() {
           />
         </div>
         <div>
-          <span className="lbl">Mon nom (mode script)</span>
-          <input
-            className="field"
+          <Label>Mon nom (mode script)</Label>
+          <Input
             value={chat.myName}
             onChange={(e) => patchChat({ myName: e.target.value })}
           />
@@ -136,26 +133,24 @@ export function DesignTab() {
         />
         <div className="flex items-center justify-between gap-2">
           <span className="text-[13px]">Heure</span>
-          <input
-            className="field !w-20 !py-1.5 text-center"
+          <Input
+            className="!w-20 !py-1.5 text-center"
             value={device.time}
             onChange={(e) => patchDevice({ time: e.target.value })}
           />
         </div>
         <div>
-          <div className="flex items-center justify-between">
+          <div className="mb-1.5 flex items-center justify-between">
             <span className="text-[13px]">Batterie</span>
-            <span className="text-[12px] text-[var(--text-2)]">
+            <span className="text-[12px] text-zinc-500 tabular-nums">
               {device.batteryLevel} %
             </span>
           </div>
-          <input
-            type="range"
+          <Slider
+            value={device.batteryLevel}
             min={1}
             max={100}
-            className="w-full accent-[var(--primary)]"
-            value={device.batteryLevel}
-            onChange={(e) => patchDevice({ batteryLevel: Number(e.target.value) })}
+            onValueChange={(v) => patchDevice({ batteryLevel: v })}
           />
         </div>
         <SwitchRow
@@ -174,19 +169,17 @@ export function DesignTab() {
           onChange={(v) => patchDevice({ wifi: v })}
         />
         <div>
-          <div className="flex items-center justify-between">
+          <div className="mb-1.5 flex items-center justify-between">
             <span className="text-[13px]">Signal cellulaire</span>
-            <span className="text-[12px] text-[var(--text-2)]">
+            <span className="text-[12px] text-zinc-500 tabular-nums">
               {device.signalBars}/4
             </span>
           </div>
-          <input
-            type="range"
+          <Slider
+            value={device.signalBars}
             min={0}
             max={4}
-            className="w-full accent-[var(--primary)]"
-            value={device.signalBars}
-            onChange={(e) => patchDevice({ signalBars: Number(e.target.value) })}
+            onValueChange={(v) => patchDevice({ signalBars: v })}
           />
         </div>
       </Section>

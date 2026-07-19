@@ -1,22 +1,13 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   Design system du studio — clair, sobre, précis (inspiration shadcn/Geist).
-   Un seul accent (noir), surfaces blanches, bordures zinc, radius 10/14.
+   Base du studio v2 — typo Inter Variable, fond canvas, utilitaires globaux.
+   Les composants portent leurs styles (src/ui/*) ; ici : uniquement la base,
+   les scrollbars, et les règles du rendu téléphone (aperçu/export).
 --------------------------------------------------------------------------- */
 
 :root {
-  --bg: #fafafa;
-  --surface: #ffffff;
-  --line: #e4e4e7;
-  --line-strong: #d4d4d8;
-  --text: #18181b;
-  --text-2: #71717a;
-  --text-3: #a1a1aa;
-  --primary: #18181b;
-  --primary-hover: #303034;
   --select: #2563eb;
-  --canvas: #f4f4f5;
 }
 
 html, body, #root {
@@ -25,102 +16,17 @@ html, body, #root {
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+  background: #fafafa;
+  color: #18181b;
+  font-family: "Inter Variable", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   font-size: 13.5px;
 }
 
-/* ------------------------------- Contrôles ------------------------------- */
-
-.field {
-  @apply w-full rounded-[10px] border bg-white px-3 py-2 text-[13.5px] outline-none transition-shadow;
-  border-color: var(--line);
-  color: var(--text);
-}
-.field::placeholder {
-  color: var(--text-3);
-}
-.field:focus {
-  border-color: var(--line-strong);
-  box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.07);
-}
-
-.btn {
-  @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border bg-white px-3 py-2 text-[13px] font-medium transition-colors select-none;
-  border-color: var(--line);
-  color: var(--text);
-}
-.btn:hover {
-  background: #f4f4f5;
-}
-.btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.btn-primary {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #fff;
-}
-.btn-primary:hover {
-  background: var(--primary-hover);
-}
-
-.btn-ghost {
-  border-color: transparent;
-  background: transparent;
-}
-
-.btn-danger:hover {
-  background: #fef2f2;
-  border-color: #fecaca;
-  color: #dc2626;
-}
-
-.lbl {
-  @apply mb-1.5 block text-[11px] font-medium tracking-wide;
-  color: var(--text-2);
-}
-
-.card {
-  @apply rounded-[14px] border bg-white;
-  border-color: var(--line);
-}
-
-/* Contrôle segmenté (style iOS/Geist : fond gris, segment actif blanc) */
-.seg {
-  @apply inline-flex items-center gap-0.5 rounded-[10px] p-0.5;
-  background: #f4f4f5;
-}
-.seg-item {
-  @apply cursor-pointer rounded-[8px] px-2.5 py-1.5 text-[12.5px] font-medium transition-all;
-  color: var(--text-2);
-}
-.seg-item[data-active="true"] {
-  background: #fff;
-  color: var(--text);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.07), 0 0 0 1px rgba(0, 0, 0, 0.03);
-}
-
-/* Interrupteur */
-.switch {
-  @apply relative h-[22px] w-[38px] shrink-0 cursor-pointer rounded-full transition-colors;
-  background: #d4d4d8;
-}
-.switch[data-on="true"] {
-  background: var(--primary);
-}
-.switch::after {
-  content: "";
-  @apply absolute top-[2px] left-[2px] h-[18px] w-[18px] rounded-full bg-white transition-transform;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
-}
-.switch[data-on="true"]::after {
-  transform: translateX(16px);
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* Scrollbars discrètes */
@@ -141,6 +47,8 @@ body {
 }
 
 /* ---------------------- Rendu du téléphone (aperçu) ---------------------- */
+/* Le téléphone ne doit JAMAIS hériter de la typo du studio : les skins
+   imitent iOS/Android avec les polices système. */
 
 .phone-screen {
   color: #000;

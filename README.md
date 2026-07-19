@@ -6,6 +6,15 @@ discussion, on choisit l'app imitée (iMessage, WhatsApp, Instagram…), le
 téléphone (iPhone / Android), l'heure, la batterie, le mode sombre… puis on
 exporte en PNG/JPEG.
 
+**Stack UI** : React + TypeScript + Tailwind v4, typo Inter Variable,
+primitives [Radix](https://www.radix-ui.com/) (switch, slider, dialog,
+tooltip), animations [Motion](https://motion.dev/) (segments, transitions
+d'onglets, bottom sheet), palette de commande **⌘K** ([cmdk](https://cmdk.paco.me/))
+pour changer d'app, tri des messages au glisser-déposer animé
+([dnd-kit](https://dndkit.com/)), toasts [sonner](https://sonner.emilkowal.ski/),
+icônes [lucide](https://lucide.dev/). Les skins du téléphone restent en
+styles inline + SVG main levée : fidélité au pixel et export autonome.
+
 ```bash
 npm install
 npm run dev        # http://localhost:5173

@@ -1,4 +1,6 @@
 import React, { useRef, useState } from 'react'
+import { toast } from 'sonner'
+import { ClipboardCopy, Download, RotateCcw, Upload } from 'lucide-react'
 import { projectSnapshot, useProject, useUi } from '../core/store'
 import {
   copyImageToClipboard,
@@ -6,37 +8,14 @@ import {
   exportProjectJson,
   readProjectFile,
 } from '../core/export'
-import { IcClipboard, IcDownload, IcReset, IcUpload } from './icons'
+import { Button } from '../ui/button'
+import { Input, Label } from '../ui/field'
+import { Seg, Switch } from '../ui/controls'
 
 // ---------------------------------------------------------------------------
 // Onglet Export : image (PNG/JPEG, échelle, transparence, presse-papier)
-// et projet (.json, ré-importable).
+// et projet (.json, ré-importable). Retours utilisateur en toasts.
 // ---------------------------------------------------------------------------
-
-function Seg<T extends string | number>({
-  options,
-  value,
-  onChange,
-}: {
-  options: { v: T; label: string }[]
-  value: T
-  onChange: (v: T) => void
-}) {
-  return (
-    <div className="seg flex w-full">
-      {options.map((o) => (
-        <button
-          key={String(o.v)}
-          className="seg-item flex-1"
-          data-active={value === o.v}
-          onClick={() => onChange(o.v)}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  )
-}
 
 export function ExportTab() {
   const store = useProject()
@@ -50,24 +29,21 @@ export function ExportTab() {
   const [transparent, setTransparent] = useState(true)
   const [filename, setFilename] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
-  const [done, setDone] = useState<string | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
 
   const name = filename.trim() || `mockup-${store.skinId}`
 
-  const run = async (what: string, fn: () => Promise<void>) => {
+  const run = async (what: string, fn: () => Promise<void>, success: string) => {
     setBusy(what)
-    setDone(null)
     select(null)
     setExporting(true)
     // Deux frames pour laisser l'aperçu se re-rendre sans anneau de sélection.
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
     try {
       await fn()
-      setDone(what)
-      setTimeout(() => setDone(null), 2500)
+      toast.success(success)
     } catch (e) {
-      alert(`Échec de l'export : ${e instanceof Error ? e.message : e}`)
+      toast.error(`Échec de l'export : ${e instanceof Error ? e.message : e}`)
     } finally {
       setExporting(false)
       setBusy(null)
@@ -76,12 +52,14 @@ export function ExportTab() {
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto p-3">
-      <div className="lbl px-0.5">Image</div>
-      <div className="card flex flex-col gap-3 p-3.5">
+      <Label className="px-0.5">Image</Label>
+      <div className="flex flex-col gap-3.5 rounded-[14px] border border-zinc-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(0,0,0,.03)]">
         <div className="grid grid-cols-2 gap-2.5">
           <div>
-            <span className="lbl">Format</span>
+            <Label>Format</Label>
             <Seg
+              id="fmt"
+              stretch
               options={[
                 { v: 'png' as const, label: 'PNG' },
                 { v: 'jpeg' as const, label: 'JPEG' },
@@ -91,8 +69,10 @@ export function ExportTab() {
             />
           </div>
           <div>
-            <span className="lbl">Définition</span>
+            <Label>Définition</Label>
             <Seg
+              id="scale"
+              stretch
               options={[
                 { v: 1 as const, label: '1×' },
                 { v: 2 as const, label: '2×' },
@@ -106,62 +86,66 @@ export function ExportTab() {
         {format === 'png' && (
           <label className="flex cursor-pointer items-center justify-between">
             <span className="text-[13px]">Fond transparent</span>
-            <span
-              className="switch"
-              data-on={transparent}
-              onClick={() => setTransparent(!transparent)}
-            />
+            <Switch checked={transparent} onCheckedChange={setTransparent} />
           </label>
         )}
         <div>
-          <span className="lbl">Nom de fichier</span>
-          <input
-            className="field"
+          <Label>Nom de fichier</Label>
+          <Input
             placeholder={`mockup-${store.skinId}`}
             value={filename}
             onChange={(e) => setFilename(e.target.value)}
           />
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <button
-            className="btn btn-primary"
+          <Button
+            variant="primary"
             disabled={!!busy}
             onClick={() =>
-              run('download', () => exportImage({ format, scale, transparent }, name))
+              run(
+                'download',
+                () => exportImage({ format, scale, transparent }, name),
+                `${format.toUpperCase()} exporté en ${scale}× ✓`,
+              )
             }
           >
-            <IcDownload size={14} />
-            {busy === 'download' ? 'Export…' : done === 'download' ? 'Exporté ✓' : 'Télécharger'}
-          </button>
-          <button
-            className="btn"
+            <Download size={14} />
+            {busy === 'download' ? 'Export…' : 'Télécharger'}
+          </Button>
+          <Button
             disabled={!!busy}
             onClick={() =>
-              run('copy', () => copyImageToClipboard({ format: 'png', scale, transparent }))
+              run(
+                'copy',
+                () => copyImageToClipboard({ format: 'png', scale, transparent }),
+                'Image copiée dans le presse-papier ✓',
+              )
             }
           >
-            <IcClipboard size={14} />
-            {busy === 'copy' ? 'Copie…' : done === 'copy' ? 'Copié ✓' : 'Copier'}
-          </button>
+            <ClipboardCopy size={14} />
+            {busy === 'copy' ? 'Copie…' : 'Copier'}
+          </Button>
         </div>
-        <div className="text-[11.5px] leading-relaxed text-[var(--text-3)]">
+        <div className="text-[11.5px] leading-relaxed text-zinc-400">
           L'image est capturée à la taille réelle de l'appareil × la
           définition choisie (2× ≈ qualité Retina).
         </div>
       </div>
 
-      <div className="lbl mt-4 px-0.5">Projet</div>
-      <div className="card flex flex-col gap-2 p-3.5">
+      <Label className="mt-4 px-0.5">Projet</Label>
+      <div className="flex flex-col gap-2 rounded-[14px] border border-zinc-200 bg-white p-3.5 shadow-[0_1px_2px_rgba(0,0,0,.03)]">
         <div className="grid grid-cols-2 gap-2">
-          <button
-            className="btn"
-            onClick={() => exportProjectJson(projectSnapshot(store), name)}
+          <Button
+            onClick={() => {
+              exportProjectJson(projectSnapshot(store), name)
+              toast.success('Projet sauvegardé en .json ✓')
+            }}
           >
-            <IcDownload size={14} /> Sauvegarder .json
-          </button>
-          <button className="btn" onClick={() => fileInput.current?.click()}>
-            <IcUpload size={14} /> Importer .json
-          </button>
+            <Download size={14} /> Sauvegarder
+          </Button>
+          <Button onClick={() => fileInput.current?.click()}>
+            <Upload size={14} /> Importer
+          </Button>
         </div>
         <input
           ref={fileInput}
@@ -173,22 +157,28 @@ export function ExportTab() {
             if (f) {
               try {
                 loadProject(await readProjectFile(f))
+                toast.success('Projet importé ✓')
               } catch (err) {
-                alert(`Fichier invalide : ${err instanceof Error ? err.message : err}`)
+                toast.error(
+                  `Fichier invalide : ${err instanceof Error ? err.message : err}`,
+                )
               }
             }
             e.target.value = ''
           }}
         />
-        <button
-          className="btn btn-danger"
+        <Button
+          variant="danger"
           onClick={() => {
-            if (confirm('Réinitialiser tout le projet ?')) resetProject()
+            if (confirm('Réinitialiser tout le projet ?')) {
+              resetProject()
+              toast('Projet réinitialisé')
+            }
           }}
         >
-          <IcReset size={14} /> Réinitialiser le projet
-        </button>
-        <div className="text-[11.5px] leading-relaxed text-[var(--text-3)]">
+          <RotateCcw size={14} /> Réinitialiser le projet
+        </Button>
+        <div className="text-[11.5px] leading-relaxed text-zinc-400">
           Le projet est aussi sauvegardé automatiquement dans ce navigateur.
         </div>
       </div>

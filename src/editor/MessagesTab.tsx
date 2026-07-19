@@ -15,25 +15,30 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import * as Dialog from '@radix-ui/react-dialog'
+import { motion } from 'motion/react'
+import {
+  Clock,
+  Eraser,
+  FileText,
+  GripVertical,
+  Plus,
+  Sparkles,
+  Trash2,
+  X,
+} from 'lucide-react'
 import { useProject, useUi } from '../core/store'
 import type { Message, MsgKind, MsgStatus } from '../core/types'
 import { parseScript, SCRIPT_HELP } from '../core/script'
 import { readImageFile } from '../core/export'
-import {
-  IcClock,
-  IcClose,
-  IcGrip,
-  IcPlus,
-  IcReset,
-  IcScript,
-  IcSparkle,
-  IcTrash,
-} from './icons'
+import { Button } from '../ui/button'
+import { Input, NativeSelect, Textarea } from '../ui/field'
+import { cn } from '../lib/cn'
 
 // ---------------------------------------------------------------------------
 // Onglet Messages : composer type "chat", liste réordonnable au
-// glisser-déposer animé (dnd-kit : les lignes s'écartent en direct pendant
-// le drag), suppression visible sur chaque ligne, mode script, heures auto.
+// glisser-déposer animé (dnd-kit), suppression visible sur chaque ligne,
+// mode script, heures automatiques.
 // ---------------------------------------------------------------------------
 
 const KIND_LABEL: Record<MsgKind, string> = {
@@ -67,14 +72,14 @@ function SideChip({
     kind === 'bubble' ? (mine ? 'Moi' : 'Eux') : kind === 'divider' ? 'Date' : 'Sys'
   return (
     <button
-      className="mt-0.5 w-11 shrink-0 cursor-pointer rounded-lg px-1.5 py-1.5 text-[11px] font-semibold transition-colors"
-      style={
+      className={cn(
+        'mt-0.5 w-11 shrink-0 rounded-lg px-1.5 py-1.5 text-[11px] font-semibold transition-all',
         kind === 'bubble'
           ? mine
-            ? { background: 'var(--primary)', color: '#fff' }
-            : { background: '#f4f4f5', color: 'var(--text-2)' }
-          : { background: '#fafafa', color: 'var(--text-3)', cursor: 'default' }
-      }
+            ? 'cursor-pointer bg-zinc-900 text-white shadow-sm active:scale-95'
+            : 'cursor-pointer bg-zinc-100 text-zinc-500 active:scale-95'
+          : 'cursor-default bg-zinc-50 text-zinc-400',
+      )}
       title={title}
       onClick={onClick}
     >
@@ -108,21 +113,22 @@ export function MessagesTab() {
     <div className="flex min-h-0 flex-1 flex-col">
       {/* Barre d'outils */}
       <div className="flex flex-wrap gap-1.5 px-3 pt-2.5 pb-1">
-        <button className="btn !px-2.5 !py-1.5 !text-[12px]" onClick={() => setScriptOpen(true)}>
-          <IcScript size={13} /> Script
-        </button>
-        <button
-          className="btn !px-2.5 !py-1.5 !text-[12px]"
+        <Button size="sm" onClick={() => setScriptOpen(true)}>
+          <FileText size={13} /> Script
+        </Button>
+        <Button
+          size="sm"
           title="Répartir automatiquement des heures plausibles"
           onClick={autoTimes}
         >
-          <IcClock size={13} /> Heures auto
-        </button>
-        <button className="btn !px-2.5 !py-1.5 !text-[12px]" onClick={loadDemo}>
-          <IcSparkle size={13} /> Démo
-        </button>
-        <button
-          className="btn btn-danger !px-2.5 !py-1.5 !text-[12px]"
+          <Clock size={13} /> Heures auto
+        </Button>
+        <Button size="sm" onClick={loadDemo}>
+          <Sparkles size={13} /> Démo
+        </Button>
+        <Button
+          size="sm"
+          variant="danger"
           onClick={() => {
             if (confirm('Vider toute la conversation ?')) {
               clearMessages()
@@ -130,18 +136,18 @@ export function MessagesTab() {
             }
           }}
         >
-          <IcReset size={13} /> Vider
-        </button>
+          <Eraser size={13} /> Vider
+        </Button>
       </div>
 
       {/* Liste des messages */}
       <div className="min-h-0 flex-1 overflow-y-auto p-3">
         {messages.length === 0 && (
-          <div className="px-4 py-12 text-center text-[13px] leading-relaxed text-[var(--text-3)]">
+          <div className="px-4 py-12 text-center text-[13px] leading-relaxed text-zinc-400">
             Conversation vide.
             <br />
             Écris un message ci-dessous, ou colle un dialogue entier avec{' '}
-            <b className="text-[var(--text-2)]">Script</b>.
+            <b className="text-zinc-500">Script</b>.
           </div>
         )}
         <DndContext
@@ -202,17 +208,19 @@ function Row({ m }: { m: Message }) {
         setNodeRef(el)
         scrollRef.current = el
       }}
-      className="card relative mb-2"
+      className={cn(
+        'relative mb-2 rounded-[14px] border bg-white',
+        selected || isDragging ? 'border-zinc-900' : 'border-zinc-200',
+      )}
       style={{
         transform: CSS.Transform.toString(transform),
         transition,
         zIndex: isDragging ? 10 : undefined,
-        borderColor: selected || isDragging ? 'var(--primary)' : 'var(--line)',
         boxShadow: isDragging
           ? '0 12px 28px -8px rgba(24,24,27,.28)'
           : selected
             ? '0 0 0 3px rgba(24,24,27,.06)'
-            : undefined,
+            : '0 1px 2px rgba(0,0,0,.03)',
       }}
       onClick={() => select(m.id)}
     >
@@ -221,10 +229,10 @@ function Row({ m }: { m: Message }) {
         <span
           {...attributes}
           {...listeners}
-          className="mt-1.5 shrink-0 cursor-grab touch-none rounded-md p-1 text-[var(--text-3)] transition-colors select-none outline-none hover:bg-[#f4f4f5] hover:text-[var(--text-2)] active:cursor-grabbing"
+          className="mt-1.5 shrink-0 cursor-grab touch-none rounded-md p-1 text-zinc-300 transition-colors outline-none select-none hover:bg-zinc-100 hover:text-zinc-500 active:cursor-grabbing"
           title="Glisser pour déplacer"
         >
-          <IcGrip size={14} />
+          <GripVertical size={14} />
         </span>
 
         <SideChip
@@ -246,9 +254,9 @@ function Row({ m }: { m: Message }) {
           <ImageCell m={m} />
         ) : m.kind === 'audio' ? (
           <div className="flex flex-1 items-center gap-2">
-            <span className="text-[12px] text-[var(--text-2)]">Vocal de</span>
-            <input
-              className="field !w-16 !py-1 text-center"
+            <span className="text-[12px] text-zinc-500">Vocal de</span>
+            <Input
+              className="!w-16 !py-1 text-center"
               type="number"
               min={1}
               value={m.audioSeconds ?? 12}
@@ -256,11 +264,11 @@ function Row({ m }: { m: Message }) {
                 update(m.id, { audioSeconds: Number(e.target.value) || 1 })
               }
             />
-            <span className="text-[12px] text-[var(--text-2)]">sec</span>
+            <span className="text-[12px] text-zinc-500">sec</span>
           </div>
         ) : (
-          <textarea
-            className="field !min-h-0 flex-1 resize-none !py-1.5"
+          <Textarea
+            className="min-h-0 flex-1 !py-1.5"
             rows={Math.min(5, Math.max(1, Math.ceil(m.text.length / 38)))}
             value={m.text}
             placeholder={m.kind === 'divider' ? "Aujourd'hui" : 'Message…'}
@@ -270,7 +278,7 @@ function Row({ m }: { m: Message }) {
 
         {/* Suppression, toujours visible */}
         <button
-          className="mt-0.5 shrink-0 cursor-pointer rounded-lg border border-transparent p-1.5 text-[var(--text-3)] transition-colors hover:border-[#fecaca] hover:bg-[#fef2f2] hover:text-[#dc2626]"
+          className="mt-0.5 shrink-0 cursor-pointer rounded-lg border border-transparent p-1.5 text-zinc-300 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600"
           title="Supprimer ce message"
           onClick={(e) => {
             e.stopPropagation()
@@ -278,19 +286,19 @@ function Row({ m }: { m: Message }) {
             if (selected) select(null)
           }}
         >
-          <IcTrash size={14} />
+          <Trash2 size={14} />
         </button>
       </div>
 
       {/* Détails du message sélectionné */}
       {selected && (
         <div
-          className="border-t border-[var(--line)] p-2"
+          className="border-t border-zinc-100 p-2"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex flex-wrap items-center gap-1.5">
-            <select
-              className="field !w-auto !py-1.5"
+            <NativeSelect
+              className="!w-auto !py-1.5"
               value={m.kind}
               onChange={(e) => update(m.id, { kind: e.target.value as MsgKind })}
             >
@@ -299,18 +307,18 @@ function Row({ m }: { m: Message }) {
                   {KIND_LABEL[k]}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
             {isBubble && (
               <>
-                <input
-                  className="field !w-[70px] !py-1.5 text-center"
+                <Input
+                  className="!w-[70px] !py-1.5 text-center"
                   placeholder="21:04"
                   value={m.time ?? ''}
                   onChange={(e) => update(m.id, { time: e.target.value })}
                 />
                 {mine && (
-                  <select
-                    className="field !w-auto !py-1.5"
+                  <NativeSelect
+                    className="!w-auto !py-1.5"
                     value={m.status}
                     onChange={(e) =>
                       update(m.id, { status: e.target.value as MsgStatus })
@@ -321,7 +329,7 @@ function Row({ m }: { m: Message }) {
                         {STATUS_LABEL[k]}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 )}
               </>
             )}
@@ -340,14 +348,11 @@ function ImageCell({ m }: { m: Message }) {
       {m.image ? (
         <img src={m.image} alt="" className="h-10 w-10 rounded-lg object-cover" />
       ) : (
-        <span className="text-[12px] text-[var(--text-3)]">Aucune image</span>
+        <span className="text-[12px] text-zinc-400">Aucune image</span>
       )}
-      <button
-        className="btn !px-2.5 !py-1.5 !text-[12px]"
-        onClick={() => inputRef.current?.click()}
-      >
+      <Button size="sm" onClick={() => inputRef.current?.click()}>
         Choisir…
-      </button>
+      </Button>
       <input
         ref={inputRef}
         type="file"
@@ -380,22 +385,22 @@ function Composer() {
   }
 
   return (
-    <div className="border-t border-[var(--line)] p-3">
+    <div className="border-t border-zinc-100 p-3">
       <div className="flex items-end gap-1.5">
         <button
-          className="shrink-0 cursor-pointer rounded-[10px] px-2.5 py-2 text-[12px] font-semibold transition-colors"
-          style={
+          className={cn(
+            'shrink-0 cursor-pointer rounded-[10px] px-2.5 py-2 text-[12px] font-semibold transition-all active:scale-95',
             author === 'me'
-              ? { background: 'var(--primary)', color: '#fff' }
-              : { background: '#f4f4f5', color: 'var(--text-2)' }
-          }
+              ? 'bg-zinc-900 text-white shadow-sm'
+              : 'bg-zinc-100 text-zinc-500',
+          )}
           title="Côté de l'expéditeur — Alt+Entrée pour envoyer de l'autre côté"
           onClick={() => setAuthor(author === 'me' ? 'them' : 'me')}
         >
           {author === 'me' ? 'Moi' : 'Eux'}
         </button>
-        <textarea
-          className="field !min-h-0 flex-1 resize-none"
+        <Textarea
+          className="min-h-0 flex-1"
           rows={Math.min(4, Math.max(1, text.split('\n').length))}
           placeholder="Écrire un message…"
           value={text}
@@ -411,11 +416,11 @@ function Composer() {
             }
           }}
         />
-        <button className="btn btn-primary !p-2.5" title="Ajouter" onClick={() => send()}>
-          <IcPlus size={15} />
-        </button>
+        <Button variant="primary" size="icon" title="Ajouter" onClick={() => send()}>
+          <Plus size={15} />
+        </Button>
       </div>
-      <div className="mt-1.5 text-[11px] text-[var(--text-3)]">
+      <div className="mt-1.5 text-[11px] text-zinc-400">
         Entrée : ajouter · Maj+Entrée : retour ligne · Alt+Entrée : autre côté
       </div>
     </div>
@@ -432,60 +437,67 @@ function ScriptModal({ onClose }: { onClose: () => void }) {
   const [replace, setReplace] = useState(true)
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 backdrop-blur-[2px]"
-      onClick={onClose}
-    >
-      <div
-        className="card w-full max-w-[540px] !rounded-2xl shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between border-b border-[var(--line)] p-4 py-3">
-          <div className="text-[14px] font-semibold">Mode script — coller un dialogue</div>
-          <button className="btn btn-ghost !p-1.5" onClick={onClose}>
-            <IcClose size={14} />
-          </button>
-        </div>
-        <div className="p-4">
-          <textarea
-            autoFocus
-            className="field h-48 resize-none font-mono !text-[12.5px]"
-            placeholder={SCRIPT_HELP}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-          />
-          <div className="mt-2.5 text-[12px] leading-relaxed text-[var(--text-2)]">
-            <b>&gt;</b> moi · <b>&lt;</b> l'autre · <b>Nom:</b> attribution par
-            nom · <b>---</b> séparateur de date · <b>//</b> message système ·
-            ligne nue : alternance automatique
-          </div>
-          <label className="mt-2.5 flex cursor-pointer items-center gap-2 text-[12.5px] text-[var(--text-2)]">
-            <input
-              type="checkbox"
-              className="accent-[var(--primary)]"
-              checked={replace}
-              onChange={(e) => setReplace(e.target.checked)}
-            />
-            Remplacer la conversation actuelle
-          </label>
-        </div>
-        <div className="flex justify-end gap-2 border-t border-[var(--line)] p-4 py-3">
-          <button className="btn" onClick={onClose}>
-            Annuler
-          </button>
-          <button
-            className="btn btn-primary"
-            onClick={() => {
-              const parsed = parseScript(text, chat)
-              if (!parsed.length) return
-              setMessages(replace ? parsed : [...messages, ...parsed])
-              onClose()
-            }}
+    <Dialog.Root open onOpenChange={(o) => !o && onClose()}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-zinc-950/25 backdrop-blur-[2px] data-[state=open]:animate-[fade-in_.15s_ease]" />
+        <Dialog.Content
+          aria-describedby={undefined}
+          className="fixed top-1/2 left-1/2 z-50 w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 outline-none"
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ type: 'spring', bounce: 0.22, duration: 0.4 }}
+            className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-[0_24px_70px_-12px_rgba(0,0,0,.25)]"
           >
-            Générer{text.trim() ? ` (${parseScript(text, chat).length})` : ''}
-          </button>
-        </div>
-      </div>
-    </div>
+            <div className="flex items-center justify-between border-b border-zinc-100 px-4 py-3">
+              <Dialog.Title className="text-[14px] font-semibold">
+                Mode script — coller un dialogue
+              </Dialog.Title>
+              <Button variant="ghost" size="iconSm" onClick={onClose}>
+                <X size={14} />
+              </Button>
+            </div>
+            <div className="p-4">
+              <Textarea
+                autoFocus
+                className="h-48 font-mono !text-[12.5px]"
+                placeholder={SCRIPT_HELP}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+              />
+              <div className="mt-2.5 text-[12px] leading-relaxed text-zinc-500">
+                <b>&gt;</b> moi · <b>&lt;</b> l'autre · <b>Nom:</b> attribution
+                par nom · <b>---</b> séparateur de date · <b>//</b> message
+                système · ligne nue : alternance automatique
+              </div>
+              <label className="mt-2.5 flex cursor-pointer items-center gap-2 text-[12.5px] text-zinc-600">
+                <input
+                  type="checkbox"
+                  className="accent-zinc-900"
+                  checked={replace}
+                  onChange={(e) => setReplace(e.target.checked)}
+                />
+                Remplacer la conversation actuelle
+              </label>
+            </div>
+            <div className="flex justify-end gap-2 border-t border-zinc-100 px-4 py-3">
+              <Button onClick={onClose}>Annuler</Button>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  const parsed = parseScript(text, chat)
+                  if (!parsed.length) return
+                  setMessages(replace ? parsed : [...messages, ...parsed])
+                  onClose()
+                }}
+              >
+                Générer{text.trim() ? ` (${parseScript(text, chat).length})` : ''}
+              </Button>
+            </div>
+          </motion.div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   )
 }

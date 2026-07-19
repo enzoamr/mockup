@@ -126,11 +126,14 @@ interface UiState {
   tab: EditorTab
   /** Multiplicateur du zoom auto-ajusté (1 = taille "fit"). */
   zoom: number
+  /** Échelle "fit" mesurée par l'aperçu — sert à afficher le % réel. */
+  fitScale: number
   exporting: boolean
   skinPickerOpen: boolean
   select: (id: string | null) => void
   setTab: (tab: EditorTab) => void
   setZoom: (z: number) => void
+  setFitScale: (s: number) => void
   setExporting: (v: boolean) => void
   setSkinPickerOpen: (v: boolean) => void
 }
@@ -139,11 +142,13 @@ export const useUi = create<UiState>((set) => ({
   selectedId: null,
   tab: 'messages',
   zoom: 1,
+  fitScale: 0.7,
   exporting: false,
   skinPickerOpen: false,
   select: (selectedId) => set({ selectedId }),
   setTab: (tab) => set({ tab }),
   setZoom: (zoom) => set({ zoom: Math.min(2.2, Math.max(0.35, zoom)) }),
+  setFitScale: (fitScale) => set({ fitScale }),
   setExporting: (exporting) => set({ exporting }),
   setSkinPickerOpen: (skinPickerOpen) => set({ skinPickerOpen }),
 }))
